@@ -3,7 +3,6 @@
 import { useCallback } from 'react';
 import { useWardrobeStore } from '@/lib/store/wardrobe';
 import type { Garment, GarmentCreateInput, TryOnPhoto } from '@/types/garment';
-import { isSupabaseConfigured } from '@/lib/api/client';
 
 /**
  * Wardrobe data hook.
@@ -24,7 +23,6 @@ export function useGarments() {
     garments,
     loading: false,
     error: null as string | null,
-    backend: isSupabaseConfigured ? 'supabase' : 'local',
     addGarment,
     removeGarment,
     getGarment,

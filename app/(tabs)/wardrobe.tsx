@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useCallback, useMemo } from 'react';
-import { View, Text, StyleSheet, FlatList, RefreshControl, Alert, SafeAreaView } from 'react-native';
+import { View, Text, StyleSheet, FlatList, Alert, SafeAreaView } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Garment, GarmentCategory } from '@/types/garment';
 import { useGarments } from '@/hooks/useGarments';
@@ -10,7 +10,7 @@ import { GARMENT_CATEGORIES, APP_COLORS } from '@/constants';
 
 export default function WardrobeScreen() {
   const router = useRouter();
-  const { garments, removeGarment, backend } = useGarments();
+  const { garments, removeGarment } = useGarments();
   const [activeCategory, setActiveCategory] = useState<GarmentCategory>('tops');
   const [selectedGarment, setSelectedGarment] = useState<Garment | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
@@ -57,7 +57,7 @@ export default function WardrobeScreen() {
       <View style={styles.header}>
         <Text style={styles.screenTitle}>My Wardrobe</Text>
         <Text style={styles.itemCount}>
-          {garments.length} pieces {backend === 'local' ? '• saved on device' : '• synced'}
+          {garments.length} pieces · saved on device
         </Text>
       </View>
 

@@ -18,6 +18,18 @@ const ok = (label, cond) => {
   if (!cond) failures++;
 };
 
+const tapLabel = async (page, label) => {
+  const clicked = await page.evaluate((lbl) => {
+    const els = Array.from(document.querySelectorAll('*')).filter(e => e.children.length === 0);
+    const matches = els.filter(e => e.textContent.trim() === lbl);
+    const el = matches[matches.length - 1];
+    if (el) { el.click(); return true; }
+    return false;
+  }, label);
+  await sleep(1500);
+  return clicked;
+};
+
 (async () => {
   const browser = await puppeteer.launch({
     executablePath: CHROME,
@@ -117,6 +129,31 @@ const ok = (label, cond) => {
     ok('History shows saved try-on', histTapped && (text.includes('1 looks') || text.includes('Sunset Midi Dress')));
     await page.screenshot({ path: path.join(SHOTS, '9-history-saved.png') });
   }
+
+  // Step 7: Wardrobe -> detail modal -> "Try it on" -> camera chip pre-selected
+  if (await tapLabel(page, 'Wardrobe')) {
+    // open the detail modal for the blouse (Tops category is default)
+    const cardTapped = await page.evaluate(() => {
+      const els = Array.from(document.querySelectorAll('*')).filter(e => e.children.length === 0);
+      const el = els.find(e => e.textContent.trim() === 'Cherry Blossom Blouse');
+      if (el) { el.click(); return true; }
+      return false;
+    });
+    await sleep(1500);
+    text = await page.evaluate(() => document.body.innerText);
+    ok('Detail modal opens from card', cardTapped && text.includes('Try it on'));
+
+    const tryTapped = await page.evaluate(() => {
+      const els = Array.from(document.querySelectorAll('*')).filter(e => e.children.length === 0);
+      const el = els.find(e => e.textContent.trim() === 'Try it on');
+      if (el) { el.click(); return true; }
+      return false;
+    });
+    await sleep(2000);
+    text = await page.evaluate(() => document.body.innerText);
+    ok('Wardrobe "Try it on" pre-selects garment on camera', tryTapped && text.includes('Cherry Blossom Blouse') && text.includes('change'));
+    await page.screenshot({ path: path.join(SHOTS, '10-wardrobe-tryon-preset.png') });
+  } else { ok('Wardrobe tab (step 7)', false); }
 
   console.log('--- console errors (' + consoleErrors.length + ') ---');
   consoleErrors.slice(0, 10).forEach(e => console.log('ERR:', e));

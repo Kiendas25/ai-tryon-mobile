@@ -1,29 +1,37 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { TryOnCamera, CapturedPhoto } from '@/components/camera/CameraView';
 import { GarmentSelector } from '@/components/camera/GarmentSelector';
 import { Garment } from '@/types/garment';
 import { useGarments } from '@/hooks/useGarments';
 import { useAppStore } from '@/components/Providers';
+import { setLastCapture } from '@/lib/store/lastCapture';
 import { Sparkle, PlusCircle, CheckCircle } from 'phosphor-react-native';
 import { APP_COLORS } from '@/constants';
 
 export default function CameraScreen() {
   const router = useRouter();
+  const { garmentId: garmentIdParam } = useLocalSearchParams<{ garmentId?: string }>();
   const { credits } = useAppStore();
-  const { garments } = useGarments();
+  const { garments, getGarment } = useGarments();
   const [selectedGarment, setSelectedGarment] = useState<Garment | null>(null);
   const [showSelector, setShowSelector] = useState(false);
 
+  // Wardrobe "Try it on" navigates here with a garmentId param.
+  useEffect(() => {
+    if (garmentIdParam) {
+      const g = getGarment(garmentIdParam);
+      if (g) setSelectedGarment(g);
+    }
+  }, [garmentIdParam, getGarment]);
+
   const handleCapture = useCallback(
     (photo: CapturedPhoto) => {
-      router.push({
-        pathname: '/modal/tryon-result',
-        params: { photoUri: photo.uri, garmentId: selectedGarment?.id || '' },
-      });
+      setLastCapture({ photoUri: photo.uri, garmentId: selectedGarment?.id || '' });
+      router.push('/modal/tryon-result');
     },
     [router, selectedGarment]
   );

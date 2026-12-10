@@ -1,17 +1,20 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Image, ActivityIndicator, Alert, Platform } from 'react-native';
-import { useRouter, useLocalSearchParams } from 'expo-router';
+import { View, Text, StyleSheet, TouchableOpacity, Image, Alert } from 'react-native';
+import { useRouter } from 'expo-router';
 import * as Sharing from 'expo-sharing';
 import { useGarments, useTryOnHistory } from '@/hooks/useGarments';
 import { useAppStore } from '@/components/Providers';
+import { getLastCapture } from '@/lib/store/lastCapture';
 import { X, DownloadSimple, ShareFat, ArrowClockwise, CheckCircle } from 'phosphor-react-native';
 import { APP_COLORS } from '@/constants';
 
 export default function TryOnResultScreen() {
   const router = useRouter();
-  const { photoUri, garmentId } = useLocalSearchParams<{ photoUri: string; garmentId: string }>();
+  const capture = getLastCapture();
+  const photoUri = capture?.photoUri;
+  const garmentId = capture?.garmentId || '';
   const { getGarment } = useGarments();
   const { addTryOnPhoto } = useTryOnHistory();
   const spendCredit = useAppStore(s => s.spendCredit);
